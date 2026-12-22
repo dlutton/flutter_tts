@@ -311,6 +311,11 @@ class FlutterTtsPlugin : MethodCallHandler, FlutterPlugin {
                 val b = speak(text, focus)
                 if (!b) {
                     synchronized(this@FlutterTtsPlugin) {
+                        // Without a pending initialization, a suspended call might never run
+                        if (ttsStatus != null) {
+                            result.success(0)
+                            return
+                        }
                         val suspendedCall = Runnable { onMethodCall(call, result) }
                         pendingMethodCalls.add(suspendedCall)
                     }
